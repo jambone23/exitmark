@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Exitmark
 
-## Getting Started
+Open-source checks and a verified mark for subscriptions that are easy to leave.
 
-First, run the development server:
+**Status: pre-launch. Nothing here is live yet.**
+
+## Why
+
+From 1 January 2027, UK law expects subscription businesses to show people the key terms before they sign up, remind them before renewals, and let them leave online without a fight.
+
+Almost every subscription page says "cancel anytime". Almost none of those claims are checked by anyone. Exitmark tests the claim and publishes what it found.
+
+## What it does (v1 plan)
+
+1. **Free scan.** Paste a subscription sign-up URL and get a plain-English result against the published method.
+2. **Public result page.** One page per site, dated, showing what was tested and what was found.
+3. **The mark.** A badge a site can display once it passes a full test, re-tested monthly.
+
+## Principles
+
+- **The method is public.** It lives in [METHOD.md](./METHOD.md). Anyone can see how a result was reached, challenge it, or run the checks themselves.
+- **No badge without a real, dated test behind it.**
+- **No pay-to-pass.** Payment buys monitoring and the right to display a current result. It never buys a better result.
+- **The free scan stays free.**
+- **A result is not legal advice.** It describes what was tested on a given date. It is not a certificate of legal compliance.
+
+## Stack
+
+Next.js, TypeScript and Tailwind, hosted on Vercel.
+
+## Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Licence
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[AGPL-3.0](./LICENSE).
