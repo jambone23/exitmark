@@ -140,7 +140,8 @@ function Failure({ failure, pasted }: { failure: ScanFailure; pasted: string }) 
       return (
         <Problem title="The scan couldn’t finish." pasted={pasted}>
           We read the page, but the step that checks it against the rules
-          failed. Nothing is wrong with your page. Scan it again in a minute.
+          failed on our side. Nothing is wrong with your page. Try it again
+          shortly.
         </Problem>
       );
     default:

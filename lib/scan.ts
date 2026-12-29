@@ -118,8 +118,11 @@ export async function scan(url: string): Promise<ScanResult> {
   const result = await runScan(url);
   if (result.ok) {
     cacheLife({ stale: 300, revalidate: 60 * 60 * 24, expire: 60 * 60 * 24 * 14 });
+  } else if (result.code === "reader_unavailable") {
+    // The fault is ours, not the site's. Don't keep it: the next try should run afresh.
+    cacheLife({ stale: 30, revalidate: 1, expire: 5 });
   } else {
-    // A failure is usually temporary. Keep it briefly so a retry isn't instant, then try again.
+    // The site didn't answer or turned us away. Keep that briefly so retries don't hammer it.
     cacheLife({ stale: 30, revalidate: 120, expire: 300 });
   }
   return result;
