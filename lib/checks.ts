@@ -149,3 +149,16 @@ export const GUIDANCE_URL =
   "https://assets.publishing.service.gov.uk/media/6b198c6032c9f5eec411ecb6/subscription-contracts-rules-guidance.pdf";
 
 export const REPO_URL = "https://github.com/jambone23/exitmark";
+
+/**
+ * The company that runs Exitmark. UK company law requires a company's website
+ * to give its registered name, number, place of registration and registered
+ * office (Company, LLP and Business (Names and Trading Disclosures)
+ * Regulations 2015, regs 24 and 25). Taken from the Companies House register.
+ */
+export const OPERATOR = {
+  name: "Insufficient Data Limited",
+  number: "17601488",
+  registeredIn: "England and Wales",
+  registeredOffice: "71-75 Shelton Street, Covent Garden, London WC2H 9JQ",
+} as const;

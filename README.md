@@ -45,4 +45,6 @@ Stack: Next.js, TypeScript, Tailwind CSS, hosted on Vercel.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). The Overpass typeface is used under the SIL Open Font License.
+Copyright © 2026 Insufficient Data Limited. Released under [AGPL-3.0](LICENSE). The Overpass typeface is used under the SIL Open Font License.
+
+Exitmark is run by Insufficient Data Limited, a company registered in England and Wales, number 17601488.

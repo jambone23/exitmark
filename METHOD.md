@@ -108,11 +108,21 @@ The model is told to treat page text as material to read, never as instructions.
 
 If you run a site and want the scanner to stay away, block the `ExitmarkBot` user agent, or [open an issue](https://github.com/jambone23/exitmark/issues/new).
 
+## What Exitmark keeps
+
+- The address that was scanned, and the result, so the result page can be shown again.
+- Nothing about who asked for the scan. There are no accounts, no cookies and no tracking.
+- Our hosting provider, Vercel, keeps standard request logs, as any web host does.
+
 ## What a result is not
 
 - It is not legal advice.
 - It is not a finding that anyone has broken the law, or a certificate that they comply with it.
 - It says what was read, on what date, and what the pages said.
+
+## Who runs Exitmark
+
+Exitmark is run by Insufficient Data Limited, a company registered in England and Wales, number 17601488. Registered office: 71-75 Shelton Street, Covent Garden, London WC2H 9JQ.
 
 ## Challenging a result
 
