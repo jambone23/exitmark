@@ -52,6 +52,16 @@ const reading = z.object({
     .describe(
       "Does page 0 offer consumers something paid for on a recurring basis that carries on until ended (a subscription or auto-renewing membership)?",
     ),
+  sold_to: z
+    .enum(["consumers", "businesses", "both", "unclear"])
+    .describe(
+      "Who page 0 is selling to, judged only from the page. consumers: individuals buying for themselves or their household. businesses: companies, teams or professionals buying for work. both: the page plainly offers plans for each. unclear: the page does not make it clear.",
+    ),
+  can_subscribe_online: z
+    .enum(["yes", "no", "unclear"])
+    .describe(
+      "yes: page 0 lets a customer start the subscription online (a subscribe, sign up, buy, start trial or choose plan button that leads to payment). no: page 0 only sends people to book a demo, contact sales, request a quote or join a waiting list.",
+    ),
   page_kind: z
     .enum(["checkout", "pricing_or_signup", "product", "other"])
     .describe("What kind of page page 0 is."),
@@ -120,6 +130,7 @@ Rules for reading:
 - Quotes must be copied exactly from the page, one continuous passage. Do not join separate passages, tidy the wording or add ellipses. If you cannot quote it, it is not found.
 - A general phrase such as "cancel anytime" is evidence that there is no minimum period or notice, but it does not by itself explain how to end the subscription.
 - Notes are for a busy business owner: short, concrete, no jargon, no legal conclusions, no advice. Say what a customer would or would not see.
+- In notes and in the summary, never write "page 0" or any page number. Call page 0 "this page" and the others "the help page", "the terms" and so on.
 - If page 0 does not sell a subscription, still fill in every field, using not_found where nothing applies.`;
 
 export async function readPages(

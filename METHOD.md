@@ -12,6 +12,12 @@ From 1 January 2027, new rules apply to subscription contracts made with consume
 
 The rules cover contracts entered into on or after that date. Some kinds of contract are left out, among them utilities, financial products, telecoms, gambling and package travel (guidance section 3). A scan does not work out whether a business is excluded.
 
+## Who the rules cover
+
+The rules are about contracts with consumers, and the key facts are owed at the point a customer commits. A scan judges two things from the page alone: whether it is selling to consumers or to businesses, and whether a customer can actually start the subscription there or is sent to book a demo or talk to sales.
+
+If the page sells only to businesses, or nobody can subscribe on it, the result says so and does not count the page against the list. It still shows what the page says.
+
 ## Two levels of result
 
 | Level | What is done | Can it carry the mark? |

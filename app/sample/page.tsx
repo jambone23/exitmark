@@ -109,6 +109,8 @@ const sample: ScanSuccess = {
   host: "morningpost.example.com",
   title: "Subscribe | Morning Post Coffee",
   subscription: "yes",
+  soldTo: "consumers",
+  canSubscribeOnline: "yes",
   pageKind: "pricing_or_signup",
   summary: "A coffee delivery subscription at £8.50 a month, with the first box half price.",
   facts,

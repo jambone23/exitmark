@@ -12,6 +12,16 @@ export function ResultSheet({ result, sample = false }: { result: ScanSuccess; s
   const required = result.facts.filter((f) => f.required);
   const onPage = required.filter((f) => f.status === "on_page").length;
   const behindLink = required.filter((f) => f.status === "behind_link").length;
+  // The rules cover consumers, at the point they commit. Only count a page against them when both hold.
+  const standing: Standing =
+    result.subscription === "no"
+      ? "not_subscription"
+      : result.soldTo === "businesses"
+        ? "business"
+        : result.canSubscribeOnline === "no"
+          ? "no_online_signup"
+          : "counted";
+  const counted = standing === "counted";
   const shareAddress = `https://exitmark.io/check?url=${encodeURIComponent(result.url)}`;
   const when = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "long",
@@ -33,23 +43,44 @@ export function ResultSheet({ result, sample = false }: { result: ScanSuccess; s
       )}
       <p className="break-all text-xl font-bold text-exit">{displayAddress(result.finalUrl)}</p>
 
-      {result.subscription === "no" ? (
-        <Heading>This page doesn&rsquo;t look like it sells a subscription.</Heading>
-      ) : (
-        <Heading>
-          {onPage === required.length
-            ? `All ${required.length} facts this page has to state are on it.`
-            : `${onPage} of the ${required.length} facts this page has to state are on it.`}
-        </Heading>
-      )}
+      <Heading>{headline(standing, onPage, required.length)}</Heading>
 
       <div className="mt-5 max-w-[62ch] space-y-3 text-xl leading-[1.5]">
-        {result.subscription === "no" ? (
+        {standing === "not_subscription" && (
           <p>
             We read it anyway. If customers do subscribe here, paste the page
             with the prices and the sign-up button instead.
           </p>
-        ) : (
+        )}
+        {standing === "business" && (
+          <>
+            <p>
+              The UK subscription rules apply to contracts with consumers. A
+              sale to a company isn&rsquo;t covered by them.
+              {result.canSubscribeOnline === "no" &&
+                " Nobody can subscribe on this page in any case: it sends people to talk to the business first."}
+            </p>
+            <p>
+              If individuals can also buy this for themselves, the rules do
+              apply to those sales. The list below shows what this page would
+              be telling them.
+            </p>
+          </>
+        )}
+        {standing === "no_online_signup" && (
+          <>
+            <p>
+              It sends people to get in touch or book a demo instead of letting
+              them sign up and pay. The facts below are owed at the point a
+              customer commits, and that point isn&rsquo;t on this page.
+            </p>
+            <p>
+              If customers can subscribe online somewhere else, scan that
+              address. The list below shows what this page says as it stands.
+            </p>
+          </>
+        )}
+        {counted && (
           <>
             {behindLink > 0 && (
               <p>
@@ -79,7 +110,7 @@ export function ResultSheet({ result, sample = false }: { result: ScanSuccess; s
         </dd>
       </dl>
 
-      {result.pageKind !== "checkout" && result.subscription !== "no" && (
+      {counted && result.pageKind !== "checkout" && (
         <p className="mt-6 max-w-[62ch] border-l-4 border-caution bg-caution-tint px-4 py-3 text-base">
           This reads like a pricing or product page, not the final payment step.
           The facts below have to be shown at the point a customer commits, so
@@ -91,7 +122,7 @@ export function ResultSheet({ result, sample = false }: { result: ScanSuccess; s
       <SectionHeading rule="Guidance section 4.1 and Annex A">Before they commit</SectionHeading>
       <ul className="border-t-2 border-ink">
         {result.facts.map((fact) => (
-          <FactRow key={fact.id} fact={fact} link={!sample} />
+          <FactRow key={fact.id} fact={fact} link={!sample} counted={counted} />
         ))}
       </ul>
 
@@ -219,6 +250,23 @@ export function ResultSheet({ result, sample = false }: { result: ScanSuccess; s
   );
 }
 
+type Standing = "not_subscription" | "business" | "no_online_signup" | "counted";
+
+function headline(standing: Standing, onPage: number, needed: number): string {
+  switch (standing) {
+    case "not_subscription":
+      return "This page doesn’t look like it sells a subscription.";
+    case "business":
+      return "This page sells to businesses, so the consumer rules may not cover it.";
+    case "no_online_signup":
+      return "Nobody can subscribe on this page.";
+    default:
+      return onPage === needed
+        ? `All ${needed} facts this page has to state are on it.`
+        : `${onPage} of the ${needed} facts this page has to state are on it.`;
+  }
+}
+
 function leavingSentence(result: ScanSuccess): string {
   if (!result.exit.instructionsFound) {
     return "We couldn’t find anything on the site telling customers how to leave.";
@@ -250,8 +298,20 @@ const STATUS: Record<FactStatus, { tone: Tone; text: string }> = {
   not_stated: { tone: "quiet", text: "Not stated" },
 };
 
-function FactRow({ fact, link }: { fact: FactFinding; link: boolean }) {
-  const status = STATUS[fact.status];
+function FactRow({
+  fact,
+  link,
+  counted,
+}: {
+  fact: FactFinding;
+  link: boolean;
+  counted: boolean;
+}) {
+  // Where the rules may not apply, a missing fact is a plain observation, not a gap.
+  const status =
+    !counted && fact.status === "not_found"
+      ? { tone: "quiet" as Tone, text: "Not on the page" }
+      : STATUS[fact.status];
   return (
     <Row
       tag={<Tag tone={status.tone}>{status.text}</Tag>}

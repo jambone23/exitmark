@@ -56,6 +56,10 @@ export type ScanSuccess = {
   host: string;
   title: string;
   subscription: "yes" | "no" | "unsure";
+  /** Who the page sells to. The rules cover contracts with consumers. */
+  soldTo: Reading["sold_to"];
+  /** Whether a customer can start the subscription on this page, rather than being sent to sales. */
+  canSubscribeOnline: Reading["can_subscribe_online"];
   pageKind: Reading["page_kind"];
   summary: string;
   facts: FactFinding[];
@@ -237,7 +241,7 @@ function assemble(
     barriers.push({
       kind: barrier.kind,
       note: tidy(barrier.note, 160),
-      quote: tidy(barrier.quote, 240),
+      quote: trim(barrier.quote, 240),
       sourceUrl: page.url,
     });
   }
@@ -252,6 +256,8 @@ function assemble(
     host: new URL(signup.url).hostname.replace(/^www\./, ""),
     title: signup.title,
     subscription: reading.sells_subscription,
+    soldTo: reading.sold_to,
+    canSubscribeOnline: reading.can_subscribe_online,
     pageKind: reading.page_kind,
     summary: tidy(reading.summary, 180),
     facts,
@@ -260,7 +266,7 @@ function assemble(
       instructionsNote: instructionsConfirmed
         ? tidy(instructions.note, 180)
         : "We found no page that tells a customer how to end the subscription.",
-      instructionsQuote: instructionsConfirmed ? tidy(instructions.quote, 320) : undefined,
+      instructionsQuote: instructionsConfirmed ? trim(instructions.quote, 320) : undefined,
       instructionsUrl: instructionsConfirmed ? instructionsPage.url : undefined,
       onlineRoute: instructionsConfirmed ? reading.exit.online_route : "unclear",
       barriers,
@@ -312,7 +318,7 @@ function judgeFact(definition: KeyFact, reading: Reading, pages: PageContent[]):
     onlyIf: undefined,
     status: onSignupPage ? "on_page" : "behind_link",
     note: tidy(read.note, 180),
-    quote: tidy(read.quote, 240),
+    quote: trim(read.quote, 240),
     sourceUrl: page.url,
   };
 }
@@ -349,7 +355,18 @@ function loosen(value: string): string {
     .trim();
 }
 
-function tidy(value: string, max: number): string {
+/** Shortens a quote without changing its words. */
+function trim(value: string, max: number): string {
   const clean = value.replace(/\s+/g, " ").trim();
+  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
+}
+
+function tidy(value: string, max: number): string {
+  // The model is given numbered pages; a reader of the result is not.
+  const clean = value
+    .replace(/\bPage 0\b/g, "This page")
+    .replace(/\bpage 0\b/g, "this page")
+    .replace(/\s+/g, " ")
+    .trim();
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 }
