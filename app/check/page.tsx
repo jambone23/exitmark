@@ -6,8 +6,8 @@ import { SiteHeader } from "@/components/site-header";
 import { UrlForm } from "@/components/url-form";
 import { normaliseAddress, scan, type ScanFailure } from "@/lib/scan";
 
-// A scan reads up to seven pages and then checks them; allow it a minute.
-export const maxDuration = 60;
+// A scan reads up to seven pages and then checks them; allow it two minutes.
+export const maxDuration = 120;
 
 export const metadata: Metadata = {
   title: "Scan result",

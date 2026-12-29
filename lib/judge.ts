@@ -134,21 +134,27 @@ export async function readPages(
   const prompt = `${documents}\n\nRead the pages above and report on every check.`;
 
   try {
-    return { reading: await ask(PREFERRED_MODEL, prompt), model: PREFERRED_MODEL };
+    return { reading: await ask(PREFERRED_MODEL, prompt, "low"), model: PREFERRED_MODEL };
   } catch (error) {
     if (!refusedForTier(error) || PREFERRED_MODEL === FALLBACK_MODEL) throw error;
-    return { reading: await ask(FALLBACK_MODEL, prompt), model: FALLBACK_MODEL };
+    return { reading: await ask(FALLBACK_MODEL, prompt, "minimal"), model: FALLBACK_MODEL };
   }
 }
 
-async function ask(model: string, prompt: string): Promise<Reading> {
+// The job is careful copying, not problem solving, so the model is told to think briefly and answer.
+async function ask(
+  model: string,
+  prompt: string,
+  reasoning: "minimal" | "low",
+): Promise<Reading> {
   const { output } = await generateText({
     model,
     instructions: INSTRUCTIONS,
     prompt,
     output: Output.object({ schema: reading }),
+    reasoning,
     maxOutputTokens: 4000,
-    timeout: 28_000,
+    timeout: 55_000,
     maxRetries: 1,
   });
   return output;
