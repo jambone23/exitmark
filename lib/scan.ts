@@ -48,6 +48,8 @@ export type Barrier = {
 export type ScanSuccess = {
   ok: true;
   methodVersion: string;
+  /** The model that did the reading. */
+  readBy: string;
   scannedAt: string;
   url: string;
   finalUrl: string;
@@ -148,14 +150,15 @@ async function runScan(url: string): Promise<ScanResult> {
   const pages = [signup, ...others];
 
   let reading: Reading;
+  let model: string;
   try {
-    reading = await readPages(pages);
+    ({ reading, model } = await readPages(pages));
   } catch (error) {
     console.error("exitmark: reading failed", error);
     return { ok: false, code: "reader_unavailable", url };
   }
 
-  return assemble(url, pages, reading);
+  return assemble(url, pages, reading, model);
 }
 
 /** Follows the links a customer would use to find out how to leave: two hops, a handful of pages. */
@@ -210,7 +213,12 @@ async function fetchAll(urls: string[]): Promise<PageContent[]> {
   return pages;
 }
 
-function assemble(url: string, pages: PageContent[], reading: Reading): ScanSuccess {
+function assemble(
+  url: string,
+  pages: PageContent[],
+  reading: Reading,
+  model: string,
+): ScanSuccess {
   const signup = pages[0];
 
   const facts: FactFinding[] = KEY_FACTS.map((definition) =>
@@ -237,6 +245,7 @@ function assemble(url: string, pages: PageContent[], reading: Reading): ScanSucc
   return {
     ok: true,
     methodVersion: METHOD_VERSION,
+    readBy: model,
     scannedAt: new Date().toISOString(),
     url,
     finalUrl: signup.url,

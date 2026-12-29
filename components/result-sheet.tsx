@@ -71,7 +71,8 @@ export function ResultSheet({ result, sample = false }: { result: ScanSuccess; s
         <dd>{result.summary}</dd>
         <dt className="font-bold">Method</dt>
         <dd>
-          Version {result.methodVersion}, draft.{" "}
+          Version {result.methodVersion}, draft
+          {sample ? "" : `, read by ${result.readBy}`}.{" "}
           <Link href="/method" className="underline">
             How a scan works
           </Link>

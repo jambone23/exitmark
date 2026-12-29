@@ -10,7 +10,13 @@ import type { PageContent } from "./extract";
  * on the page before a result shows them.
  */
 
-const MODEL = process.env.EXITMARK_MODEL || "anthropic/claude-haiku-5.5";
+/**
+ * The model that does the reading, then one to fall back on. The gateway's
+ * free credit only covers some models, so if the preferred one is refused for
+ * that reason the reading is done by the fallback instead of failing.
+ */
+const PREFERRED_MODEL = process.env.EXITMARK_MODEL || "anthropic/claude-haiku-5.5";
+const FALLBACK_MODEL = "meta/muse-glimmer-1.5";
 
 const where = z
   .enum(["on_signup_page", "only_on_another_page", "not_found"])
@@ -116,23 +122,40 @@ Rules for reading:
 - Notes are for a busy business owner: short, concrete, no jargon, no legal conclusions, no advice. Say what a customer would or would not see.
 - If page 0 does not sell a subscription, still fill in every field, using not_found where nothing applies.`;
 
-export async function readPages(pages: PageContent[]): Promise<Reading> {
+export async function readPages(
+  pages: PageContent[],
+): Promise<{ reading: Reading; model: string }> {
   const documents = pages
     .map(
       (page, index) =>
         `<page number="${index}" address="${page.url}" title="${page.title.replace(/"/g, "'")}">\n${page.text}\n</page>`,
     )
     .join("\n\n");
+  const prompt = `${documents}\n\nRead the pages above and report on every check.`;
 
+  try {
+    return { reading: await ask(PREFERRED_MODEL, prompt), model: PREFERRED_MODEL };
+  } catch (error) {
+    if (!refusedForTier(error) || PREFERRED_MODEL === FALLBACK_MODEL) throw error;
+    return { reading: await ask(FALLBACK_MODEL, prompt), model: FALLBACK_MODEL };
+  }
+}
+
+async function ask(model: string, prompt: string): Promise<Reading> {
   const { output } = await generateText({
-    model: MODEL,
+    model,
     instructions: INSTRUCTIONS,
-    prompt: `${documents}\n\nRead the pages above and report on every check.`,
+    prompt,
     output: Output.object({ schema: reading }),
     maxOutputTokens: 4000,
     timeout: 28_000,
     maxRetries: 1,
   });
-
   return output;
+}
+
+/** True when the gateway turned the request away because the model isn't covered by free credit. */
+function refusedForTier(error: unknown): boolean {
+  const { statusCode, message } = (error ?? {}) as { statusCode?: number; message?: string };
+  return statusCode === 403 && /free tier|free credit/i.test(message ?? "");
 }

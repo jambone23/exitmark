@@ -102,6 +102,7 @@ const facts: FactFinding[] = KEY_FACTS.map((definition) => {
 const sample: ScanSuccess = {
   ok: true,
   methodVersion: METHOD_VERSION,
+  readBy: "sample",
   scannedAt: "2026-12-29T10:30:00.000Z",
   url: SIGNUP,
   finalUrl: SIGNUP,
