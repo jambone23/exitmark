@@ -1,32 +1,36 @@
 # Exitmark
 
-Open-source checks and a verified mark for subscriptions that are easy to leave.
+Open-source checks, and a verified mark, for subscriptions that are easy to leave.
 
-**Status: pre-launch. Nothing here is live yet.**
+**Live at [exitmark.io](https://exitmark.io).** Paste the page where customers sign up to a subscription and Exitmark reads it the way a customer would, then shows which of the facts UK law requires are on it and whether the site explains how to leave.
 
 ## Why
 
-From 1 January 2027, UK law expects subscription businesses to show people the key terms before they sign up, remind them before renewals, and let them leave online without a fight.
+From 1 January 2027, subscription contracts made with UK consumers have to state a set list of facts before the customer commits, and have to be as easy to end online as they were to start. Most businesses don't know where they stand, and customers have no quick way to tell which subscriptions will let them go.
 
-Almost every subscription page says "cancel anytime". Almost none of those claims are checked by anyone. Exitmark tests the claim and publishes what it found.
+## What it does
 
-## What it does (v1 plan)
-
-1. **Free scan.** Paste a subscription sign-up URL and get a plain-English result against the published method.
-2. **Public result page.** One page per site, dated, showing what was tested and what was found.
-3. **The mark.** A badge a site can display once it passes a full test, re-tested monthly.
+1. **Free scan** (live). One address in, a plain-English reading out. No account. See [METHOD.md](METHOD.md) for exactly what is read and which paragraph of guidance each check comes from.
+2. **Shareable result page** (live). Every result has its own address and date.
+3. **Verified test and the mark** (next). A real test subscription, bought and ended, with the evidence kept. A business that passes can show the mark, and is re-tested monthly.
 
 ## Principles
 
-- **The method is public.** It lives in [METHOD.md](./METHOD.md). Anyone can see how a result was reached, challenge it, or run the checks themselves.
-- **No badge without a real, dated test behind it.**
-- **No pay-to-pass.** Payment buys monitoring and the right to display a current result. It never buys a better result.
-- **The free scan stays free.**
-- **A result is not legal advice.** It describes what was tested on a given date. It is not a certificate of legal compliance.
+- The method is public, in [METHOD.md](METHOD.md).
+- No mark without a real, dated test.
+- Nobody can pay for a better result.
+- The free scan stays free.
+- A result is not legal advice.
 
-## Stack
+## How a scan is built
 
-Next.js, TypeScript and Tailwind, hosted on Vercel.
+| Part | File |
+| --- | --- |
+| Fetches a page safely (public addresses only, size and time limits) | `lib/safe-fetch.ts` |
+| Takes the readable text and links out of the HTML | `lib/extract.ts` |
+| The list of checks and the guidance each comes from | `lib/checks.ts` |
+| Asks a language model to read the pages and quote what it finds | `lib/judge.ts` |
+| Follows the links, confirms every quote is really on the page, builds the result | `lib/scan.ts` |
 
 ## Development
 
@@ -35,6 +39,10 @@ npm install
 npm run dev
 ```
 
+The reading step calls a model through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). On Vercel it authenticates by itself. Locally, set `AI_GATEWAY_API_KEY` in `.env.local`. `EXITMARK_MODEL` overrides the model.
+
+Stack: Next.js, TypeScript, Tailwind CSS, hosted on Vercel.
+
 ## Licence
 
-[AGPL-3.0](./LICENSE).
+[AGPL-3.0](LICENSE). The Overpass typeface is used under the SIL Open Font License.
