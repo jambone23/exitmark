@@ -53,10 +53,55 @@ export function extractPage(html: string, url: string, maxChars: number): PageCo
     lines.push(line);
     previous = line;
   }
-  let text = lines.join("\n");
-  if (text.length > maxChars) text = text.slice(0, maxChars);
+  const text = focusText(lines, maxChars);
 
   return { url, title, text, links };
+}
+
+const RELEVANT =
+  /cancel|terminat|unsubscrib|end(ing)? (your|the|this|a) (subscription|membership|plan|contract)|cooling|withdraw|14[- ]day|fourteen day|refund|renew|remind|notice|minimum (term|period|commitment|contract)|commitment|price (change|increase|rise)|chang(e|es|ing) (to )?(the|our|your) (price|fee|charge)|increase (the|our|your)|per (month|year|week)|a (month|year)|monthly|annual|free trial|trial/i;
+
+/**
+ * Fits a long page into the space allowed without losing the parts that
+ * matter. A terms page can run to tens of thousands of words with the
+ * cancellation clause near the end, so cutting at a length would miss it.
+ * Keeps the opening, then every line that touches on price, renewal, leaving
+ * or cooling-off with a line either side, in the original order. Gaps are
+ * marked so nothing reads as continuous that wasn't.
+ */
+export function focusText(lines: string[], maxChars: number): string {
+  const whole = lines.join("\n");
+  if (whole.length <= maxChars) return whole;
+
+  const keep = new Set<number>();
+  let opening = 0;
+  for (let i = 0; i < lines.length && opening < maxChars * 0.4; i++) {
+    keep.add(i);
+    opening += lines[i].length + 1;
+  }
+  lines.forEach((line, i) => {
+    if (RELEVANT.test(line)) {
+      if (i > 0) keep.add(i - 1);
+      keep.add(i);
+      if (i + 1 < lines.length) keep.add(i + 1);
+    }
+  });
+
+  const out: string[] = [];
+  let used = 0;
+  let previous = -1;
+  for (const i of [...keep].sort((a, b) => a - b)) {
+    const line = lines[i].length > 1600 ? `${lines[i].slice(0, 1600)} […]` : lines[i];
+    if (used + line.length + 6 > maxChars) break;
+    if (previous !== -1 && i !== previous + 1) {
+      out.push("[…]");
+      used += 4;
+    }
+    out.push(line);
+    used += line.length + 1;
+    previous = i;
+  }
+  return out.join("\n");
 }
 
 function clean(value: string): string {
@@ -115,7 +160,7 @@ export function rankExitLinks(links: PageLink[], pageUrl: string): RankedLink[] 
       kind = "terms";
     } else if (/faq|help|support|customer-?service|questions/.test(both)) {
       score = 40;
-    } else if (/subscription|membership|billing|manage|account|how-it-works|how it works/.test(both)) {
+    } else if (/manage (your |my )?(subscription|membership|plan|account)|billing/.test(both)) {
       score = 25;
     } else if (/refund|returns|contact/.test(both)) {
       score = 15;
@@ -123,7 +168,8 @@ export function rankExitLinks(links: PageLink[], pageUrl: string): RankedLink[] 
     if (score === 0) continue;
     if (/log-?in|sign-?in|sign-?up|register|cart|basket|checkout/.test(path)) score -= 20;
     if (target.toString() === pageUrl) continue;
-    if (score > 0) ranked.push({ ...link, score, kind });
+    // Only follow links that plainly lead towards help, terms or leaving.
+    if (score >= 25) ranked.push({ ...link, score, kind });
   }
 
   return ranked.sort((a, b) => b.score - a.score);

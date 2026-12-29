@@ -296,6 +296,7 @@ const STATUS: Record<FactStatus, { tone: Tone; text: string }> = {
   not_found: { tone: "missing", text: "Not found" },
   not_confirmed: { tone: "quiet", text: "Not confirmed" },
   not_stated: { tone: "quiet", text: "Not stated" },
+  not_needed: { tone: "quiet", text: "Doesn’t apply" },
 };
 
 function FactRow({

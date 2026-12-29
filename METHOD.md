@@ -37,6 +37,8 @@ You give it one address: the page where customers sign up. It then:
 
 It never logs in, fills in a form, or guesses at addresses that are not linked.
 
+Long pages are shortened to fit. The opening is kept, along with every passage that touches on price, renewal, leaving or cooling-off, so a cancellation clause at the bottom of long terms is still read.
+
 ## Before the customer commits
 
 The guidance lists eleven items of "key pre-contract information" (Annex A). They have to be given before the customer enters the contract, all together, apart from other information, and online without the customer needing to click a link to read them (section 4.1, FAQ 17).
@@ -57,13 +59,14 @@ A scan looks for each item on the sign-up page itself.
 | When renewal reminders will be sent | Always | Annex A, item 10 |
 | The cooling-off right, in brief | Always | Annex A, item 11 |
 
-Each fact gets one of five outcomes:
+Each fact gets one of six outcomes:
 
 - **On the page.** The sign-up page states it, and the exact words are shown.
 - **Behind a link.** It is stated, but only on a page the customer would have to click through to.
 - **Not found.** No page we read states it.
 - **Not confirmed.** The reading said it was there, but the quoted words could not be matched to the page, so it is not counted.
 - **Not stated.** It is not on the page, and it is only needed if the contract has that feature. A scan cannot know whether it does.
+- **Doesn't apply.** The pages show the contract has no such term. "Cancel anytime" means there is no minimum period or notice to state.
 
 The headline count on a result is the number of facts that are **on the page** out of those that are needed: the six that always apply, plus the trial and monthly-equivalent items when the page itself shows a trial or non-monthly billing, plus any other "if" item that the site's own pages show to apply.
 

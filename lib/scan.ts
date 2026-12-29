@@ -11,7 +11,7 @@ import { readPages, type Reading } from "./judge";
 import { fetchPage, PageFetchError, type FetchFailure } from "./safe-fetch";
 
 const SIGNUP_PAGE_CHARS = 24_000;
-const OTHER_PAGE_CHARS = 12_000;
+const OTHER_PAGE_CHARS = 14_000;
 const MIN_READABLE_CHARS = 350;
 
 export type FactStatus =
@@ -24,7 +24,9 @@ export type FactStatus =
   /** The reading said it was there but the words could not be confirmed. */
   | "not_confirmed"
   /** Not stated, and only required when the contract has that feature. */
-  | "not_stated";
+  | "not_stated"
+  /** The pages show the contract has no such term, so there is nothing to state. */
+  | "not_needed";
 
 export type FactFinding = {
   id: KeyFactId;
@@ -290,6 +292,23 @@ function judgeFact(definition: KeyFact, reading: Reading, pages: PageContent[]):
     required,
     onlyIf: required ? undefined : definition.onlyIf,
   };
+
+  // "Cancel anytime" settles two of the facts: there is no minimum period or notice to state.
+  const settled =
+    (definition.id === "minimum_period" && reading.terms.minimum_period === "no") ||
+    (definition.id === "notice_to_end" && reading.terms.notice_required === "no");
+  if (settled) {
+    return {
+      ...base,
+      required: false,
+      onlyIf: undefined,
+      status: "not_needed",
+      note:
+        definition.id === "minimum_period"
+          ? "The pages say a customer can leave at any time, so there is no minimum period to state."
+          : "The pages say a customer can cancel at any time, so there is no notice period to state.",
+    };
+  }
 
   if (read.where === "not_found") {
     return {
